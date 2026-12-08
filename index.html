@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ديلفري ع السريع — التوصيل الأسرع بين الدير وخانيونس</title>
+  <link rel="icon" type="image/webp" href="delevary.gpg.webp" />
+  <!-- خط Cairo العصري -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-box" href="index.html">
+        <img src="delevary.gpg.webp" alt="ديلفري ع السريع" class="brand-img" />
+        <div>
+          <span class="brand-title">ديلفري ع السريع</span>
+          <span class="brand-tagline">توصيل فوري • دير البلح ↔ خانيونس</span>
+        </div>
+      </a>
+      <nav class="nav-pills">
+        <a class="active" href="index.html">الرئيسية والطلبات</a>
+        <a href="admin.html">لوحة الإدارة</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-wrapper">
+    <!-- بانر رئيسي عصري -->
+    <section class="hero-banner">
+      <div class="hero-content">
+        <span class="hero-chip">⚡ خدمة توصيل موثوقة وسريعة</span>
+        <h1>اطلب أي غرض من الدير لخانيونس أو داخل خانيونس</h1>
+        <p>اكتب طلبك في ثوانٍ، نأكد لك التوفر والسعر والوقت، وتحوّل بكل سهولة عبر محفظتك.</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">1</span>
+          <div>
+            <strong>سجّل طلبك</strong>
+            <small>حدد المسار والأغراض</small>
+          </div>
+        </div>
+        <div class="step-card">
+          <span class="step-num">2</span>
+          <div>
+            <strong>تأكيد السعر</strong>
+            <small>نعطيك السعر والوقت</small>
+          </div>
+        </div>
+        <div class="step-card">
+          <span class="step-num">3</span>
+          <div>
+            <strong>تحويل سريع</strong>
+            <small>انسخ الرقم وأكد بضغطة</small>
+          </div>
+        </div>
+        <div class="step-card">
+          <span class="step-num">4</span>
+          <div>
+            <strong>يصلك لبابك</strong>
+            <small>توصيل سريع وآمن</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- تقسيم عمودين: طلب جديد + تتبع الطلب -->
+    <div class="dashboard-grid">
+      <!-- العمود الأيمن: نموذج الطلب -->
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>📦 اطلب الآن</h2>
+            <p class="panel-sub">عبي بيانات الطلب ورح نرد عليك بالتسعيرة فوراً</p>
+          </div>
+          <span class="pill-badge">توصيل سريع</span>
+        </div>
+
+        <form id="orderForm">
+          <div class="field">
+            <label for="route">مسار التوصيل</label>
+            <select id="route" required>
+              <option value="من دير البلح إلى خانيونس">🚀 من دير البلح إلى خانيونس</option>
+              <option value="داخل خانيونس">🛵 داخل خانيونس</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="storeName">اسم المحل أو نقطة الاستلام</label>
+            <input type="text" id="storeName" placeholder="مثال: سوبر ماركت عبود - الدير" required />
+          </div>
+
+          <div class="field">
+            <label for="items">شو حابب نوصلك؟</label>
+            <textarea id="items" rows="3" placeholder="اكتب الأغراض والكميات بالتفصيل..." required></textarea>
+          </div>
+
+          <div class="two-cols">
+            <div class="field">
+              <label for="customerName">اسمك</label>
+              <input type="text" id="customerName" placeholder="الاسم الكامل" required />
+            </div>
+            <div class="field">
+              <label for="phone">رقم الجوال / واتساب</label>
+              <input type="tel" id="phone" placeholder="059xxxxxxx" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="address">عنوان التسليم بالتفصيل</label>
+            <input type="text" id="address" placeholder="الحي، الشارع، أقرب معلم معروف..." required />
+          </div>
+
+          <button type="submit" class="btn-main">إرسال الطلب الآن ⚡</button>
+
+          <a id="smsFallbackBtn" href="#" class="btn-ghost">
+            📶 النت ضعيف؟ ابعت الطلب رسالة SMS مباشرة
+          </a>
+        </form>
+
+        <div id="orderCreatedMsg"></div>
+      </section>
+
+      <!-- العمود الأيسر: تتبع الطلب والتحويل -->
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>🔍 تتبع طلبك والتحويل</h2>
+            <p class="panel-sub">ادخل رقم الطلب أو جوالك لمعرفة السعر والتحويل</p>
+          </div>
+          <span class="pill-badge dark">Jawwal Pay</span>
+        </div>
+
+        <form id="trackForm" class="search-bar">
+          <input type="text" id="searchInput" placeholder="رقم الطلب (مثلاً 4821) أو رقم جوالك..." required />
+          <button type="submit" class="btn-accent">بحث</button>
+        </form>
+
+        <div id="trackResult">
+          <div class="empty-state">
+            <span>🧾</span>
+            <p>بعد إرسال طلبك، ابحث عنه هنا لمشاهدة السعر النهائي ورقم التحويل.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
