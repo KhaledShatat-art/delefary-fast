@@ -1,363 +1,339 @@
 const FIREBASE_URL = 'https://delefary-fast-default-rtdb.firebaseio.com';
-const ADMIN_PHONE = '+970594041828';
-const JAWWAL_PAY_WALLET = '0594041828';
+const ADMIN_PHONE = '0594041828';
+const ADMIN_WHATSAPP = '970594041828';
 
+// 1. جلب جميع الطلبات من Firebase
 async function getOrders() {
-  const res = await fetch(`${FIREBASE_URL}/orders.json`);
-  const data = await res.json();
-  if (!data) return [];
-  return Object.keys(data)
-    .map((key) => ({ firebaseKey: key, ...data[key] }))
-    .reverse();
+  try {
+    const res = await fetch(`${FIREBASE_URL}/orders.json`);
+    if (!res.ok) throw new Error('فشل جلب الطلبات');
+    const data = await res.json();
+    if (!data) return [];
+    return Object.keys(data)
+      .map((key) => ({ ...data[key], id: data[key].id || key }))
+      .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+  } catch (err) {
+    console.error('خطأ في الاتصال بقاعدة البيانات:', err);
+    return [];
+  }
 }
 
-async function createOrder(orderObj) {
-  const res = await fetch(`${FIREBASE_URL}/orders.json`, {
-    method: 'POST',
+// 2. حفظ أو تحديث طلب في Firebase
+async function saveOrderToFirebase(orderId, orderData, method = 'PUT') {
+  const res = await fetch(`${FIREBASE_URL}/orders/${orderId}.json`, {
+    method,
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(orderObj)
+    body: JSON.stringify(orderData)
   });
-  if (!res.ok) throw new Error('Failed to create order');
+  if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
+  return await res.json();
 }
 
-async function updateOrder(firebaseKey, updates) {
-  const res = await fetch(`${FIREBASE_URL}/orders/${firebaseKey}.json`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(updates)
-  });
-  if (!res.ok) throw new Error('Failed to update order');
-}
-
-function formatOrderForCourier(order) {
-  return (
-    `ديلفري ع السريع — طلب (#${order.id})\n` +
-    `النوع: ${order.orderSize || 'عادي'}\n` +
-    `المسار: ${order.route}\n` +
-    `المحل: ${order.storeName}\n` +
-    `الطلبات: ${order.items}\n` +
-    `الزبون: ${order.customerName}\n` +
-    `رقم الزبون: ${order.phone}\n` +
-    `العنوان: ${order.address}`
-  );
-}
-
-function getWhatsAppPhone(phone) {
-  const cleaned = String(phone || '').replace(/[^\d]/g, '');
-  if (cleaned.startsWith('972')) return cleaned;
-  if (cleaned.startsWith('970')) return cleaned;
-  if (cleaned.startsWith('0')) return `972${cleaned.slice(1)}`;
-  return cleaned;
-}
-
-// --- منطق صفحة الزبون (index.html) ---
+// 3. صفحة الزبون: إرسال طلب جديد
 const orderForm = document.getElementById('orderForm');
+const orderCreatedMsg = document.getElementById('orderCreatedMsg');
 const smsFallbackBtn = document.getElementById('smsFallbackBtn');
 
-function updateSmsLink() {
-  if (!smsFallbackBtn) return;
+function buildSmsLink() {
   const route = document.getElementById('route')?.value || '';
-  const storeName = document.getElementById('storeName')?.value || '';
-  const items = document.getElementById('items')?.value || '';
-  const customerName = document.getElementById('customerName')?.value || '';
-  const phone = document.getElementById('phone')?.value || '';
-  const address = document.getElementById('address')?.value || '';
+  const storeName = document.getElementById('storeName')?.value.trim() || '';
+  const items = document.getElementById('items')?.value.trim() || '';
+  const customerName = document.getElementById('customerName')?.value.trim() || '';
+  const phone = document.getElementById('phone')?.value.trim() || '';
+  const address = document.getElementById('address')?.value.trim() || '';
 
-  const text = encodeURIComponent(
-    `ديلفري ع السريع:\nالمسار: ${route}\nالمحل: ${storeName}\nالطلبات: ${items}\nالاسم: ${customerName}\nالجوال: ${phone}\nالعنوان: ${address}`
-  );
-  smsFallbackBtn.href = `sms:${ADMIN_PHONE}?body=${text}`;
+  const text = `طلب ديلفري ع السريع:
+المسار: ${route}
+المحل: ${storeName}
+الأغراض: ${items}
+الاسم: ${customerName}
+الجوال: ${phone}
+العنوان: ${address}`;
+
+  return `sms:${ADMIN_PHONE}?body=${encodeURIComponent(text)}`;
+}
+
+if (smsFallbackBtn) {
+  smsFallbackBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    window.location.href = buildSmsLink();
+  });
 }
 
 if (orderForm) {
-  ['route', 'storeName', 'items', 'customerName', 'phone', 'address'].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.addEventListener('input', updateSmsLink);
-  });
-  updateSmsLink();
-
   orderForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const submitBtn = orderForm.querySelector('button[type="submit"]');
-    const originalText = submitBtn.textContent;
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'جاري إرسال الطلب...';
 
+    const submitBtn = orderForm.querySelector('button[type="submit"]');
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'جاري إرسال الطلب...';
+    }
+
+    const orderId = String(Math.floor(1000 + Math.random() * 9000));
     const newOrder = {
-      id: String(Math.floor(1000 + Math.random() * 9000)),
+      id: orderId,
       route: document.getElementById('route').value,
       storeName: document.getElementById('storeName').value.trim(),
       items: document.getElementById('items').value.trim(),
       customerName: document.getElementById('customerName').value.trim(),
       phone: document.getElementById('phone').value.trim(),
       address: document.getElementById('address').value.trim(),
-      orderSize: 'عادي',
-      status: 'قيد المراجعة',
-      itemsPrice: '',
+      status: 'بانتظار التسعير',
+      itemPrice: '',
       deliveryFee: '',
-      estimatedTime: '',
-      paymentStatus: 'بانتظار التسعير'
+      eta: '',
+      timestamp: Date.now(),
+      createdAt: new Date().toLocaleString('ar-EG')
     };
 
     try {
-      await createOrder(newOrder);
-      document.getElementById('orderCreatedMsg').innerHTML = `
-        <div class="success-box" style="text-align: center;">
-          <img src="delevary.gpg.webp" alt="ديلفري ع السريع" class="success-logo" />
-          <strong>✅ تم استلام طلبك في ديلفري ع السريع!</strong><br />
-          رقم الطلب: <strong>#${newOrder.id}</strong><br />
-          ابحث برقم الطلب أو رقم جوالك في قسم <strong>تتبع طلبك والتحويل</strong> لمتابعة الرد.
-        </div>
-      `;
+      await saveOrderToFirebase(orderId, newOrder, 'PUT');
       orderForm.reset();
-      updateSmsLink();
+
+      if (orderCreatedMsg) {
+        orderCreatedMsg.innerHTML = `
+          <div class="alert-success" style="margin-top:14px;padding:14px;border-radius:12px;background:#ecfdf5;border:1px solid #10b981;color:#065f46;">
+            ✅ <strong>تم استلام طلبك بنجاح!</strong><br/>
+            رقم طلبك هو: <strong style="font-size:1.2rem;">${orderId}</strong><br/>
+            <small>احتفظ بالرقم وابحث عنه في خانة التتبع لمعرفة السعر ورقم التحويل.</small>
+          </div>
+        `;
+      }
+
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) {
+        searchInput.value = orderId;
+        renderTrackResult(orderId);
+      }
     } catch (err) {
-      alert('تعذر إرسال الطلب الآن، يمكنك استخدام زر إرسال SMS بالأسفل.');
+      console.error('فشل إرسال الطلب:', err);
+      if (orderCreatedMsg) {
+        orderCreatedMsg.innerHTML = `
+          <div class="alert-error" style="margin-top:14px;padding:14px;border-radius:12px;background:#fef2f2;border:1px solid #ef4444;color:#991b1b;">
+            ❌ تعذر إرسال الطلب، تأكد من اتصال الإنترنت أو استخدم زر SMS بالأسفل.
+          </div>
+        `;
+      }
     } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = originalText;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'إرسال الطلب الآن ⚡';
+      }
     }
   });
 }
 
-// البحث والتتبع والتحويل السريع
+// 4. صفحة الزبون: تتبع الطلب والتحويل
 const trackForm = document.getElementById('trackForm');
 const trackResult = document.getElementById('trackResult');
 
-function renderTrackCard(order) {
-  if (!order || !trackResult) return;
+async function renderTrackResult(query) {
+  if (!trackResult) return;
+  const cleanQuery = query.trim();
+  if (!cleanQuery) return;
 
-  const itemsNum = Number(order.itemsPrice) || 0;
-  const feeNum = Number(order.deliveryFee) || 0;
-  const total = itemsNum + feeNum;
-  const isLargeOrSpecial = order.orderSize === 'كبير أو خاص';
+  trackResult.innerHTML = `<p style="text-align:center;padding:16px;">جاري البحث عن طلبك...</p>`;
 
-  const confirmText = encodeURIComponent(
-    `مرحباً ديلفري ع السريع، تم التحويل للطلب #${order.id} (${order.customerName}) بمبلغ ${total > 0 ? total + ' شيكل' : 'المتفق عليه'}.`
+  const orders = await getOrders();
+  const matched = orders.filter(
+    (o) => String(o.id) === cleanQuery || String(o.phone).includes(cleanQuery)
   );
-  const waConfirmUrl = `https://wa.me/${getWhatsAppPhone(ADMIN_PHONE)}?text=${confirmText}`;
-  const smsConfirmUrl = `sms:${ADMIN_PHONE}?body=${confirmText}`;
 
-  let pricingHtml = `
-    <div class="alert-box">
-      حالة الطلب الحالية: <strong>${order.status}</strong>.<br />
-      نراجع توفر الأغراض وسنحدد التكلفة والوقت المتوقع قريباً (لا تحوّل أي مبلغ قبل تأكيد التوفر).
-    </div>
-  `;
-
-  if (order.status !== 'قيد المراجعة') {
-    pricingHtml = `
-      <hr style="margin: 12px 0; border: none; border-top: 1px solid #e2e8f0;" />
-      <p><strong>تصنيف الطلب:</strong> ${order.orderSize || 'عادي'}</p>
-      <p><strong>سعر الأغراض:</strong> ${order.itemsPrice || '—'} شيكل</p>
-      <p><strong>أجرة التوصيل:</strong> ${order.deliveryFee || '—'} شيكل</p>
-      <p><strong>الوقت المتوقع للوصول:</strong> ${order.estimatedTime || '—'}</p>
-
-      ${
-        isLargeOrSpecial
-          ? `<div class="alert-box">
-              <strong>⚠️ تنبيه للطلبات الكبيرة أو الخاصة:</strong> هذا الطلب يتطلب <strong>تأكيد التحويل مسبقاً</strong> قبل بدء الشراء أو تحرك المندوب.
-            </div>`
-          : ''
-      }
-
-      <div class="total-banner">
-        <span>المجموع المطلوب تحويله:</span>
-        <strong>${total > 0 ? total + ' شيكل' : 'بانتظار التسعير'}</strong>
+  if (matched.length === 0) {
+    trackResult.innerHTML = `
+      <div class="empty-state">
+        <span>🔍</span>
+        <p>لم يتم العثور على طلب مطابق للرقم <strong>${cleanQuery}</strong>.</p>
       </div>
-
-      <div class="alert-box">
-        <strong>💳 التحويل عبر محفظة جوال بي (Jawwal Pay)</strong><br />
-        رقم المحفظة: <strong style="font-size: 1.1rem;">${JAWWAL_PAY_WALLET}</strong><br />
-        حالة التحويل: <strong>${order.paymentStatus}</strong><br />
-        <button type="button" id="copyWalletBtn" class="btn-copy">📋 نسخ رقم المحفظة</button>
-      </div>
-
-      <a href="${waConfirmUrl}" target="_blank" rel="noopener" class="btn-whatsapp">
-        ✅ أرسلت التحويل؟ أكد عبر واتساب بضغطة وحدة
-      </a>
-      <a href="${smsConfirmUrl}" class="btn-secondary">
-        📶 أو أكد عبر رسالة SMS جاهزة
-      </a>
     `;
+    return;
   }
 
-  trackResult.innerHTML = `
-    <div class="card">
-      <div class="card-header-row">
-        <strong>طلب #${order.id} — ${order.customerName}</strong>
-        <span class="badge">${order.status}</span>
-      </div>
-      <p><strong>المسار:</strong> ${order.route}</p>
-      <p><strong>المحل:</strong> ${order.storeName}</p>
-      <p><strong>الطلبات:</strong> ${order.items}</p>
-      <p><strong>العنوان:</strong> ${order.address}</p>
-      ${pricingHtml}
-    </div>
-  `;
+  trackResult.innerHTML = matched
+    .map((order) => {
+      const itemPrice = Number(order.itemPrice) || 0;
+      const deliveryFee = Number(order.deliveryFee) || 0;
+      const total = itemPrice + deliveryFee;
+      const hasPrice = itemPrice > 0 || deliveryFee > 0;
 
-  const copyWalletBtn = document.getElementById('copyWalletBtn');
-  if (copyWalletBtn) {
-    copyWalletBtn.addEventListener('click', () => {
-      navigator.clipboard.writeText(JAWWAL_PAY_WALLET);
-      copyWalletBtn.textContent = '✅ تم نسخ رقم المحفظة!';
-      setTimeout(() => {
-        copyWalletBtn.textContent = '📋 نسخ رقم المحفظة';
-      }, 2000);
-    });
-  }
+      const whatsappConfirmMsg = encodeURIComponent(
+        `مرحباً، قمت بتحويل مبلغ ${total} شيكل عبر Jawwal Pay للطلب رقم #${order.id} (${order.customerName}).`
+      );
+
+      return `
+        <div class="order-card" style="border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-top:12px;background:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong>طلب #${order.id}</strong>
+            <span class="pill-badge">${order.status || 'بانتظار التسعير'}</span>
+          </div>
+          <p><strong>المسار:</strong> ${order.route}</p>
+          <p><strong>المحل:</strong> ${order.storeName}</p>
+          <p><strong>الأغراض:</strong> ${order.items}</p>
+          <p><strong>العنوان:</strong> ${order.address}</p>
+          ${order.eta ? `<p><strong>الوقت المتوقع:</strong> ${order.eta}</p>` : ''}
+
+          ${
+            hasPrice
+              ? `
+            <div style="margin-top:12px;padding:12px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;">
+              <p>سعر الأغراض: <strong>${itemPrice} ₪</strong></p>
+              <p>أجرة التوصيل: <strong>${deliveryFee} ₪</strong></p>
+              <p style="font-size:1.1rem;color:#0f172a;">الإجمالي المطلوب: <strong>${total} ₪</strong></p>
+              <hr style="margin:10px 0;border:none;border-top:1px solid #e2e8f0;" />
+              <p>رقم التحويل (Jawwal Pay): <strong id="walletNum-${order.id}">${ADMIN_PHONE}</strong></p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                <button type="button" class="btn-accent" onclick="navigator.clipboard.writeText('${ADMIN_PHONE}');alert('تم نسخ رقم المحفظة: ${ADMIN_PHONE}');">
+                  نسخ الرقم 📋
+                </button>
+                <a class="btn-main" style="text-decoration:none;text-align:center;" target="_blank" href="https://wa.me/${ADMIN_WHATSAPP}?text=${whatsappConfirmMsg}">
+                  تأكيد التحويل واتساب ✅
+                </a>
+              </div>
+            </div>
+          `
+              : `<p style="margin-top:10px;color:#64748b;">⏳ جاري تسعير طلبك من الإدارة، حدّث البحث بعد لحظات.</p>`
+          }
+        </div>
+      `;
+    })
+    .join('');
 }
 
 if (trackForm) {
-  trackForm.addEventListener('submit', async (e) => {
+  trackForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    const query = document.getElementById('searchInput').value.trim();
-    trackResult.innerHTML = `<div class="empty-state"><p>جاري البحث عن الطلب...</p></div>`;
-
-    try {
-      const orders = await getOrders();
-      const match = orders.find((o) => o.id === query || o.phone === query);
-      if (!match) {
-        trackResult.innerHTML = `
-          <div class="alert-box" style="background-color: #fef2f2; border-color: #ef4444; color: #991b1b;">
-            لم يتم العثور على طلب بهذا الرقم. تأكد من الرقم وحاول مرة أخرى.
-          </div>
-        `;
-        return;
-      }
-      renderTrackCard(match);
-    } catch (err) {
-      trackResult.innerHTML = `<div class="alert-box">تعذر الاتصال بالشبكة، حاول مرة أخرى.</div>`;
-    }
+    const q = document.getElementById('searchInput')?.value || '';
+    renderTrackResult(q);
   });
 }
 
-// --- منطق لوحة الإدارة (admin.html) ---
-const adminOrdersContainer = document.getElementById('adminOrders');
-
-async function renderAdminOrders() {
-  if (!adminOrdersContainer) return;
-  adminOrdersContainer.innerHTML = `<div class="panel"><p>جاري تحميل الطلبات...</p></div>`;
-
-  try {
-    const orders = await getOrders();
-    if (orders.length === 0) {
-      adminOrdersContainer.innerHTML = `
-        <div class="panel">لا توجد طلبات حتى الآن. أرسل طلباً من الصفحة الرئيسية لتجربته هنا.</div>
-      `;
-      return;
-    }
-
-    adminOrdersContainer.innerHTML = orders
-      .map(
-        (order) => `
-        <div class="panel" data-key="${order.firebaseKey}" data-id="${order.id}">
-          <div class="card-header-row">
-            <strong>طلب #${order.id} — ${order.customerName} (${order.phone})</strong>
-            <span class="badge">${order.status}</span>
-          </div>
-          <p><strong>المسار:</strong> ${order.route} | <strong>العنوان:</strong> ${order.address}</p>
-          <p><strong>المحل:</strong> ${order.storeName}</p>
-          <p><strong>الطلبات:</strong> ${order.items}</p>
-
-          <div class="alert-box" style="margin-bottom: 12px;">
-            <strong>حالة التحويل:</strong> ${order.paymentStatus} |
-            <strong>النوع:</strong> ${order.orderSize || 'عادي'}
-          </div>
-
-          <div class="grid-2">
-            <div class="form-group">
-              <label>تصنيف الطلب</label>
-              <select class="adm-size">
-                <option value="عادي" ${(order.orderSize || 'عادي') === 'عادي' ? 'selected' : ''}>عادي</option>
-                <option value="كبير أو خاص" ${order.orderSize === 'كبير أو خاص' ? 'selected' : ''}>كبير أو خاص (تحويل مسبق إلزامي)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>الوقت المتوقع</label>
-              <input type="text" class="adm-time" placeholder="مثال: 40 دقيقة" value="${order.estimatedTime || ''}" />
-            </div>
-            <div class="form-group">
-              <label>سعر الأغراض (شيكل)</label>
-              <input type="number" class="adm-items-price" value="${order.itemsPrice || ''}" />
-            </div>
-            <div class="form-group">
-              <label>أجرة التوصيل (شيكل)</label>
-              <input type="number" class="adm-delivery-fee" value="${order.deliveryFee || ''}" />
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="form-group">
-              <label>حالة الطلب</label>
-              <select class="adm-status">
-                <option value="قيد المراجعة" ${order.status === 'قيد المراجعة' ? 'selected' : ''}>قيد المراجعة</option>
-                <option value="متوفر - بانتظار التحويل" ${order.status === 'متوفر - بانتظار التحويل' ? 'selected' : ''}>متوفر - بانتظار التحويل</option>
-                <option value="غير متوفر" ${order.status === 'غير متوفر' ? 'selected' : ''}>غير متوفر</option>
-                <option value="تم التحويل وجاري التنفيذ" ${order.status === 'تم التحويل وجاري التنفيذ' ? 'selected' : ''}>تم التحويل وجاري التنفيذ</option>
-                <option value="في الطريق مع المندوب" ${order.status === 'في الطريق مع المندوب' ? 'selected' : ''}>في الطريق مع المندوب</option>
-                <option value="تم التسليم" ${order.status === 'تم التسليم' ? 'selected' : ''}>تم التسليم</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>حالة التحويل</label>
-              <select class="adm-pay-status">
-                <option value="بانتظار التسعير" ${order.paymentStatus === 'بانتظار التسعير' ? 'selected' : ''}>بانتظار التسعير</option>
-                <option value="بانتظار التحويل" ${order.paymentStatus === 'بانتظار التحويل' ? 'selected' : ''}>بانتظار التحويل</option>
-                <option value="تم التحويل ✅" ${order.paymentStatus === 'تم التحويل ✅' ? 'selected' : ''}>تم التحويل ✅</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <button type="button" class="btn-main save-order-btn">حفظ التعديلات</button>
-            <button type="button" class="btn-dark copy-courier-btn">نسخ رسالة المندوب</button>
-          </div>
-        </div>
-      `
-      )
-      .join('');
-
-    document.querySelectorAll('.save-order-btn').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const card = btn.closest('.panel');
-        const key = card.dataset.key;
-        btn.disabled = true;
-        btn.textContent = 'جاري الحفظ...';
-
-        try {
-          await updateOrder(key, {
-            orderSize: card.querySelector('.adm-size').value,
-            estimatedTime: card.querySelector('.adm-time').value,
-            itemsPrice: card.querySelector('.adm-items-price').value,
-            deliveryFee: card.querySelector('.adm-delivery-fee').value,
-            status: card.querySelector('.adm-status').value,
-            paymentStatus: card.querySelector('.adm-pay-status').value
-          });
-          await renderAdminOrders();
-          alert('تم حفظ تحديثات الطلب بنجاح.');
-        } catch (err) {
-          btn.disabled = false;
-          btn.textContent = 'حفظ التعديلات';
-          alert('تعذر حفظ التعديلات، تحقق من الاتصال.');
-        }
-      });
-    });
-
-    document.querySelectorAll('.copy-courier-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const card = btn.closest('.panel');
-        const id = card.dataset.id;
-        const order = orders.find((o) => o.id === id);
-        if (order) {
-          navigator.clipboard.writeText(formatOrderForCourier(order));
-          alert('تم نسخ نص الطلب للمندوب.');
-        }
-      });
-    });
-  } catch (err) {
-    adminOrdersContainer.innerHTML = `<div class="panel">تعذر تحميل الطلبات، تحقق من رابط Firebase.</div>`;
-  }
+// 5. لوحة الإدارة (admin.html)
+function formatOrderForCourier(order) {
+  const total = (Number(order.itemPrice) || 0) + (Number(order.deliveryFee) || 0);
+  return `طلب جديد #${order.id}
+المسار: ${order.route}
+الاستلام: ${order.storeName}
+الأغراض: ${order.items}
+الزبون: ${order.customerName} (${order.phone})
+التسليم: ${order.address}
+الإجمالي: ${total} شيكل
+الوقت: ${order.eta || 'غير محدد'}`;
 }
 
-renderAdminOrders();
+async function renderAdminOrders() {
+  const container =
+    document.getElementById('adminOrdersList') ||
+    document.getElementById('ordersContainer') ||
+    document.getElementById('adminOrders');
+
+  if (!container) return;
+
+  container.innerHTML = `<p style="text-align:center;padding:20px;">جاري تحميل الطلبات...</p>`;
+  const orders = await getOrders();
+
+  if (orders.length === 0) {
+    container.innerHTML = `<div class="empty-state"><p>لا توجد طلبات حالياً.</p></div>`;
+    return;
+  }
+
+  container.innerHTML = orders
+    .map(
+      (order) => `
+      <div class="panel" data-id="${order.id}" style="margin-bottom:16px;">
+        <div class="panel-head">
+          <div>
+            <h3>طلب #${order.id} — ${order.customerName}</h3>
+            <p class="panel-sub">${order.createdAt || ''} • ${order.phone}</p>
+          </div>
+          <span class="pill-badge">${order.status || 'بانتظار التسعير'}</span>
+        </div>
+
+        <p><strong>المسار:</strong> ${order.route}</p>
+        <p><strong>المحل:</strong> ${order.storeName}</p>
+        <p><strong>الأغراض:</strong> ${order.items}</p>
+        <p><strong>العنوان:</strong> ${order.address}</p>
+
+        <div class="two-cols" style="margin-top:12px;">
+          <div class="field">
+            <label>سعر الأغراض (₪)</label>
+            <input type="number" class="admin-item-price" value="${order.itemPrice || ''}" placeholder="0" />
+          </div>
+          <div class="field">
+            <label>أجرة التوصيل (₪)</label>
+            <input type="number" class="admin-delivery-fee" value="${order.deliveryFee || ''}" placeholder="0" />
+          </div>
+        </div>
+
+        <div class="two-cols">
+          <div class="field">
+            <label>الوقت المتوقع</label>
+            <input type="text" class="admin-eta" value="${order.eta || ''}" placeholder="مثال: 35 دقيقة" />
+          </div>
+          <div class="field">
+            <label>حالة الطلب</label>
+            <select class="admin-status">
+              <option value="بانتظار التسعير" ${order.status === 'بانتظار التسعير' ? 'selected' : ''}>بانتظار التسعير</option>
+              <option value="متوفر - بانتظار التحويل" ${order.status === 'متوفر - بانتظار التحويل' ? 'selected' : ''}>متوفر - بانتظار التحويل</option>
+              <option value="تم التحويل - قيد التوصيل" ${order.status === 'تم التحويل - قيد التوصيل' ? 'selected' : ''}>تم التحويل - قيد التوصيل</option>
+              <option value="تم التسليم" ${order.status === 'تم التسليم' ? 'selected' : ''}>تم التسليم</option>
+              <option value="ملغي / غير متوفر" ${order.status === 'ملغي / غير متوفر' ? 'selected' : ''}>ملغي / غير متوفر</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+          <button type="button" class="btn-main save-order-btn">حفظ التعديلات</button>
+          <button type="button" class="btn-accent copy-courier-btn">نسخ للمندوب 📋</button>
+        </div>
+      </div>
+    `
+    )
+    .join('');
+
+  document.querySelectorAll('.save-order-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const card = btn.closest('.panel');
+      const id = card.dataset.id;
+      const updates = {
+        itemPrice: card.querySelector('.admin-item-price').value,
+        deliveryFee: card.querySelector('.admin-delivery-fee').value,
+        eta: card.querySelector('.admin-eta').value.trim(),
+        status: card.querySelector('.admin-status').value
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'جاري الحفظ...';
+
+      try {
+        await saveOrderToFirebase(id, updates, 'PATCH');
+        btn.textContent = 'تم الحفظ ✅';
+        setTimeout(() => {
+          btn.textContent = 'حفظ التعديلات';
+          btn.disabled = false;
+        }, 1500);
+      } catch (err) {
+        btn.textContent = 'حفظ التعديلات';
+        btn.disabled = false;
+        alert('تعذر حفظ التعديلات، تحقق من الاتصال.');
+      }
+    });
+  });
+
+  document.querySelectorAll('.copy-courier-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('.panel');
+      const id = card.dataset.id;
+      const order = orders.find((o) => String(o.id) === String(id));
+      if (order) {
+        navigator.clipboard.writeText(formatOrderForCourier(order));
+        btn.textContent = 'تم النسخ ✅';
+        setTimeout(() => (btn.textContent = 'نسخ للمندوب 📋'), 1500);
+      }
+    });
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderAdminOrders();
+});
