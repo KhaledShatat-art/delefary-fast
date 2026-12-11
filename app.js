@@ -83,6 +83,7 @@ if (orderForm) {
       itemPrice: '',
       deliveryFee: '',
       eta: '',
+      senderPhone: '',
       timestamp: Date.now(),
       createdAt: new Date().toLocaleString('ar-EG')
     };
@@ -124,9 +125,47 @@ if (orderForm) {
   });
 }
 
-// 4. صفحة الزبون: تتبع الطلب والتحويل
+// 4. صفحة الزبون: تتبع الطلب وتأكيد التحويل
 const trackForm = document.getElementById('trackForm');
 const trackResult = document.getElementById('trackResult');
+
+async function confirmTransfer(orderId) {
+  const inputEl = document.getElementById(`senderPhone-${orderId}`);
+  const senderPhone = inputEl ? inputEl.value.trim() : '';
+
+  if (!senderPhone) {
+    alert('يرجى إدخال الرقم الذي قمت بالتحويل منه أولاً.');
+    return;
+  }
+
+  try {
+    await saveOrderToFirebase(
+      orderId,
+      {
+        senderPhone,
+        status: 'تم إرسال التحويل - بانتظار التحقق',
+        transferredAt: new Date().toLocaleString('ar-EG')
+      },
+      'PATCH'
+    );
+    alert('تم تسجيل بيانات التحويل بنجاح! سيقوم فريقنا بالتحقق والبدء بالتوصيل.');
+    renderTrackResult(orderId);
+  } catch (err) {
+    console.error('خطأ في تسجيل التحويل:', err);
+    alert('تعذر تسجيل التحويل الآن، حاول مرة أخرى.');
+  }
+}
+
+function openWhatsappConfirmation(orderId, customerName, total) {
+  const inputEl = document.getElementById(`senderPhone-${orderId}`);
+  const senderPhone = inputEl ? inputEl.value.trim() : '';
+  const fromText = senderPhone ? ` من الرقم: ${senderPhone}` : '';
+
+  const msg = encodeURIComponent(
+    `مرحباً، قمت بتحويل مبلغ ${total} شيكل عبر Jawwal Pay للطلب رقم #${orderId} (${customerName})${fromText}.`
+  );
+  window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
+}
 
 async function renderTrackResult(query) {
   if (!trackResult) return;
@@ -156,10 +195,7 @@ async function renderTrackResult(query) {
       const deliveryFee = Number(order.deliveryFee) || 0;
       const total = itemPrice + deliveryFee;
       const hasPrice = itemPrice > 0 || deliveryFee > 0;
-
-      const whatsappConfirmMsg = encodeURIComponent(
-        `مرحباً، قمت بتحويل مبلغ ${total} شيكل عبر Jawwal Pay للطلب رقم #${order.id} (${order.customerName}).`
-      );
+      const safeName = String(order.customerName || '').replace(/'/g, '');
 
       return `
         <div class="order-card" style="border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-top:12px;background:#fff;">
@@ -172,6 +208,7 @@ async function renderTrackResult(query) {
           <p><strong>الأغراض:</strong> ${order.items}</p>
           <p><strong>العنوان:</strong> ${order.address}</p>
           ${order.eta ? `<p><strong>الوقت المتوقع:</strong> ${order.eta}</p>` : ''}
+          ${order.senderPhone ? `<p><strong>الرقم المحوَّل منه:</strong> ${order.senderPhone}</p>` : ''}
 
           ${
             hasPrice
@@ -182,13 +219,27 @@ async function renderTrackResult(query) {
               <p style="font-size:1.1rem;color:#0f172a;">الإجمالي المطلوب: <strong>${total} ₪</strong></p>
               <hr style="margin:10px 0;border:none;border-top:1px solid #e2e8f0;" />
               <p>رقم التحويل (Jawwal Pay): <strong id="walletNum-${order.id}">${ADMIN_PHONE}</strong></p>
+
+              <div class="field" style="margin-top:10px;">
+                <label for="senderPhone-${order.id}">الرقم الذي حوّلت منه</label>
+                <input
+                  type="tel"
+                  id="senderPhone-${order.id}"
+                  value="${order.senderPhone || ''}"
+                  placeholder="مثال: 059xxxxxxx"
+                />
+              </div>
+
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
                 <button type="button" class="btn-accent" onclick="navigator.clipboard.writeText('${ADMIN_PHONE}');alert('تم نسخ رقم المحفظة: ${ADMIN_PHONE}');">
                   نسخ الرقم 📋
                 </button>
-                <a class="btn-main" style="text-decoration:none;text-align:center;" target="_blank" href="https://wa.me/${ADMIN_WHATSAPP}?text=${whatsappConfirmMsg}">
-                  تأكيد التحويل واتساب ✅
-                </a>
+                <button type="button" class="btn-main" onclick="confirmTransfer('${order.id}')">
+                  تأكيد التحويل ✅
+                </button>
+                <button type="button" class="btn-ghost" onclick="openWhatsappConfirmation('${order.id}', '${safeName}', ${total})">
+                  إشعار واتساب 💬
+                </button>
               </div>
             </div>
           `
@@ -217,6 +268,7 @@ function formatOrderForCourier(order) {
 الأغراض: ${order.items}
 الزبون: ${order.customerName} (${order.phone})
 التسليم: ${order.address}
+المحوِّل منه: ${order.senderPhone || 'لم يُدخل بعد'}
 الإجمالي: ${total} شيكل
 الوقت: ${order.eta || 'غير محدد'}`;
 }
@@ -253,6 +305,7 @@ async function renderAdminOrders() {
         <p><strong>المحل:</strong> ${order.storeName}</p>
         <p><strong>الأغراض:</strong> ${order.items}</p>
         <p><strong>العنوان:</strong> ${order.address}</p>
+        ${order.senderPhone ? `<p><strong>الرقم المحوَّل منه:</strong> ${order.senderPhone}</p>` : ''}
 
         <div class="two-cols" style="margin-top:12px;">
           <div class="field">
@@ -275,6 +328,7 @@ async function renderAdminOrders() {
             <select class="admin-status">
               <option value="بانتظار التسعير" ${order.status === 'بانتظار التسعير' ? 'selected' : ''}>بانتظار التسعير</option>
               <option value="متوفر - بانتظار التحويل" ${order.status === 'متوفر - بانتظار التحويل' ? 'selected' : ''}>متوفر - بانتظار التحويل</option>
+              <option value="تم إرسال التحويل - بانتظار التحقق" ${order.status === 'تم إرسال التحويل - بانتظار التحقق' ? 'selected' : ''}>تم إرسال التحويل - بانتظار التحقق</option>
               <option value="تم التحويل - قيد التوصيل" ${order.status === 'تم التحويل - قيد التوصيل' ? 'selected' : ''}>تم التحويل - قيد التوصيل</option>
               <option value="تم التسليم" ${order.status === 'تم التسليم' ? 'selected' : ''}>تم التسليم</option>
               <option value="ملغي / غير متوفر" ${order.status === 'ملغي / غير متوفر' ? 'selected' : ''}>ملغي / غير متوفر</option>
