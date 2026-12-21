@@ -129,6 +129,31 @@ if (orderForm) {
 const trackForm = document.getElementById('trackForm');
 const trackResult = document.getElementById('trackResult');
 
+function renderOrderSteps(status = '') {
+  const steps = ['بانتظار التسعير', 'بانتظار التحويل', 'قيد التوصيل', 'تم التسليم'];
+  let activeIndex = 0;
+
+  if (status.includes('التحويل')) activeIndex = 1;
+  if (status.includes('قيد التوصيل')) activeIndex = 2;
+  if (status.includes('تم التسليم')) activeIndex = 3;
+
+  return `
+    <div class="order-steps">
+      ${steps
+        .map((label, idx) => {
+          const cls = idx < activeIndex ? 'done' : idx === activeIndex ? 'current' : '';
+          return `<div class="order-step ${cls}">${label}</div>`;
+        })
+        .join('')}
+    </div>
+  `;
+}
+
+function copyOrderId(orderId) {
+  navigator.clipboard?.writeText(String(orderId));
+  alert(`تم نسخ رقم الطلب: #${orderId}`);
+}
+
 async function confirmTransfer(orderId) {
   const inputEl = document.getElementById(`senderPhone-${orderId}`);
   const senderPhone = inputEl ? inputEl.value.trim() : '';
@@ -199,16 +224,20 @@ async function renderTrackResult(query) {
 
       return `
         <div class="order-card" style="border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-top:12px;background:#fff;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <strong>طلب #${order.id}</strong>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong>طلب #${order.id}</strong>
+              <button type="button" class="btn-mini-copy" onclick="copyOrderId('${order.id}')">نسخ الرقم</button>
+            </div>
             <span class="pill-badge">${order.status || 'بانتظار التسعير'}</span>
           </div>
+          ${renderOrderSteps(order.status)}
           <p><strong>المسار:</strong> ${order.route}</p>
           <p><strong>المحل:</strong> ${order.storeName}</p>
           <p><strong>الأغراض:</strong> ${order.items}</p>
           <p><strong>العنوان:</strong> ${order.address}</p>
           ${order.eta ? `<p><strong>الوقت المتوقع:</strong> ${order.eta}</p>` : ''}
-          ${order.senderPhone ? `<p><strong>الرقم المحوَّل منه:</strong> ${order.senderPhone}</p>` : ''}
+          ${order.senderPhone ? `<p><strong>الرقم المحوَّل منه:</strong> ${order.senderPhone}</p>` : ''}
 
           ${
             hasPrice
@@ -268,7 +297,7 @@ function formatOrderForCourier(order) {
 الأغراض: ${order.items}
 الزبون: ${order.customerName} (${order.phone})
 التسليم: ${order.address}
-المحوِّل منه: ${order.senderPhone || 'لم يُدخل بعد'}
+المحوِّل منه: ${order.senderPhone || 'لم يُدخل بعد'}
 الإجمالي: ${total} شيكل
 الوقت: ${order.eta || 'غير محدد'}`;
 }
@@ -305,7 +334,7 @@ async function renderAdminOrders() {
         <p><strong>المحل:</strong> ${order.storeName}</p>
         <p><strong>الأغراض:</strong> ${order.items}</p>
         <p><strong>العنوان:</strong> ${order.address}</p>
-        ${order.senderPhone ? `<p><strong>الرقم المحوَّل منه:</strong> ${order.senderPhone}</p>` : ''}
+        ${order.senderPhone ? `<p><strong>الرقم المحوَّل منه:</strong> ${order.senderPhone}</p>` : ''}
 
         <div class="two-cols" style="margin-top:12px;">
           <div class="field">
@@ -388,6 +417,160 @@ async function renderAdminOrders() {
   });
 }
 
+// 6. تهيئة قوائم المحلات القابلة للفتح والطي + البحث السريع + التعبئة التلقائية + المساعدة عبر واتساب
+function initFeaturedStores() {
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const accordionItems = document.querySelectorAll('.store-accordion-item');
+  const storeItemBtns = document.querySelectorAll('.store-item-btn');
+  const storeSearchInput = document.getElementById('storeSearchInput');
+  const storesGrid = document.getElementById('storesGrid');
+  const storeNameInput = document.getElementById('storeName');
+  const routeSelect = document.getElementById('route');
+  const itemsInput = document.getElementById('items');
+  const assistedWhatsappBtn = document.getElementById('assistedWhatsappBtn');
+
+  function setAccordionState(item, isOpen) {
+    const trigger = item.querySelector('.store-accordion-trigger');
+    const panel = item.querySelector('.store-accordion-panel');
+    item.classList.toggle('open', isOpen);
+    if (trigger) trigger.setAttribute('aria-expanded', String(isOpen));
+    if (panel) panel.hidden = !isOpen;
+  }
+
+  function applyStoreFilters() {
+    const activeCategory = document.querySelector('.filter-btn.active')?.dataset.category || 'all';
+    const query = (storeSearchInput?.value || '').trim().toLowerCase();
+    let visibleItemsCount = 0;
+
+    accordionItems.forEach((item) => {
+      const categoryMatch = activeCategory === 'all' || item.dataset.category === activeCategory;
+      const itemBtns = item.querySelectorAll('.store-item-btn');
+      let boxMatches = 0;
+
+      itemBtns.forEach((btn) => {
+        const text = (btn.dataset.store || btn.textContent || '').toLowerCase();
+        const matchesQuery = !query || text.includes(query);
+        const li = btn.closest('li');
+        if (li) li.style.display = matchesQuery ? 'block' : 'none';
+        if (matchesQuery) boxMatches += 1;
+      });
+
+      const showBox = categoryMatch && boxMatches > 0;
+      item.style.display = showBox ? 'block' : 'none';
+      if (showBox) {
+        visibleItemsCount += boxMatches;
+        if (query || activeCategory !== 'all') {
+          setAccordionState(item, true);
+        }
+      }
+    });
+
+    const oldEmpty = storesGrid?.querySelector('.store-empty-search');
+    if (oldEmpty) oldEmpty.remove();
+
+    if (storesGrid && visibleItemsCount === 0) {
+      const emptyEl = document.createElement('div');
+      emptyEl.className = 'store-empty-search';
+      emptyEl.textContent = 'ما لقينا محل مطابق، بتقدر تكتب اسمه يدوياً في خانة الطلب.';
+      storesGrid.appendChild(emptyEl);
+    }
+  }
+
+  accordionItems.forEach((item) => {
+    const trigger = item.querySelector('.store-accordion-trigger');
+    if (!trigger) return;
+    trigger.addEventListener('click', () => {
+      const nextState = !item.classList.contains('open');
+      setAccordionState(item, nextState);
+    });
+  });
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (btn.dataset.category === 'all' && !storeSearchInput?.value.trim()) {
+        accordionItems.forEach((item) => setAccordionState(item, false));
+      }
+      applyStoreFilters();
+    });
+  });
+
+  storeSearchInput?.addEventListener('input', applyStoreFilters);
+
+  storeItemBtns.forEach((itemBtn) => {
+    itemBtn.addEventListener('click', () => {
+      const storeLabel = itemBtn.dataset.store || '';
+      const areaText = itemBtn.querySelector('small')?.textContent || '';
+
+      storeItemBtns.forEach((b) => b.classList.remove('selected'));
+      itemBtn.classList.add('selected');
+
+      if (storeNameInput) {
+        storeNameInput.value = storeLabel;
+        storeNameInput.classList.add('input-autofilled');
+        setTimeout(() => storeNameInput.classList.remove('input-autofilled'), 1200);
+      }
+
+      if (routeSelect && areaText.includes('دير البلح')) {
+        routeSelect.value = 'من دير البلح إلى خانيونس';
+      }
+
+      if (itemsInput) {
+        itemsInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        itemsInput.focus();
+      }
+    });
+  });
+
+  if (assistedWhatsappBtn) {
+    assistedWhatsappBtn.addEventListener('click', () => {
+      const route = routeSelect?.value || 'غير محدد';
+      const storeName = storeNameInput?.value.trim() || 'لم يُحدد بعد';
+      const items = itemsInput?.value.trim() || 'محتاج مساعدة في تحديد الأغراض';
+      const customerName = document.getElementById('customerName')?.value.trim() || '';
+      const phone = document.getElementById('phone')?.value.trim() || '';
+      const address = document.getElementById('address')?.value.trim() || 'غير مذكور';
+
+      if (!customerName || !phone) {
+        const proceed = confirm('الاسم أو رقم الجوال ناقصين، بدك تكمل وتفتح واتساب عادي؟');
+        if (!proceed) return;
+      }
+
+      const message = `مرحباً ديلفري ع السريع، محتاج مساعدة لتوفير طلبي:
+- المسار: ${route}
+- المحل/المطعم: ${storeName}
+- الأغراض: ${items}
+- الاسم: ${customerName || 'غير مذكور'}
+- الجوال: ${phone || 'غير مذكور'}
+- العنوان: ${address}`;
+
+      window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+    });
+  }
+}
+
+let adminRefreshTimer = null;
+
+function registerServiceWorker() {
+  if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch((err) => {
+      console.warn('تعذر تسجيل Service Worker:', err);
+    });
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  initFeaturedStores();
   renderAdminOrders();
+  registerServiceWorker();
+
+  const hasAdminContainer =
+    document.getElementById('adminOrdersList') ||
+    document.getElementById('ordersContainer') ||
+    document.getElementById('adminOrders');
+
+  if (hasAdminContainer) {
+    adminRefreshTimer = setInterval(renderAdminOrders, 30000);
+  }
 });
