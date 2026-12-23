@@ -1,7 +1,8 @@
-const CACHE_NAME = 'delefary-fast-v2';
+const CACHE_NAME = 'delefary-fast-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
+  './pay.html',
   './admin.html',
   './style.css',
   './app.js',
@@ -55,7 +56,9 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html')))
+        .catch(() =>
+          caches.match(request).then((cached) => cached || caches.match('./index.html'))
+        )
     );
     return;
   }

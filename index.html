@@ -39,198 +39,23 @@
       </div>
     </section>
 
-    <!-- قسم أبرز المحلات المقترحة (قوائم قابلة للفتح والطي) -->
+    <!-- أزرار الفئات فقط (بدون قوائم محلات أو بحث) -->
     <section class="panel featured-stores">
       <div class="panel-head">
         <div>
-          <h2>🏬 محلات مقترحة للطلب السريع</h2>
-          <p class="panel-sub">افتح القائمة المناسبة واختر المحل لتعبئة اسمه تلقائياً، أو اكتب أي محل آخر يدوياً</p>
+          <h2>⚡ اختر الفئة بسرعة</h2>
+          <p class="panel-sub">اضغط على الفئة لتعبئة خانة المحل تلقائياً، أو اكتب اسم المحل مباشرة في النموذج</p>
         </div>
       </div>
 
-      <div class="filter-tabs" id="storeFilterTabs">
-        <button type="button" class="filter-btn active" data-category="all">الكل</button>
-        <button type="button" class="filter-btn" data-category="restaurants">مطاعم وشاورما</button>
-        <button type="button" class="filter-btn" data-category="supermarkets">سوبرماركت</button>
-        <button type="button" class="filter-btn" data-category="sweets">حلويات</button>
-        <button type="button" class="filter-btn" data-category="cosmetics">كوزماتيك</button>
-        <button type="button" class="filter-btn" data-category="boutiques">بوتيك ملابس</button>
+      <div class="filter-tabs quick-category-buttons" id="storeFilterTabs">
+        <button type="button" class="filter-btn active" data-category="all" data-store="">الكل</button>
+        <button type="button" class="filter-btn" data-category="restaurants" data-store="شاورما أمجد - خانيونس النص">مطاعم وشاورما</button>
+        <button type="button" class="filter-btn" data-category="supermarkets" data-store="سوبرماركت">سوبرماركت</button>
+        <button type="button" class="filter-btn" data-category="sweets" data-store="حلويات (نابلسية الشيخ / جوز ولوز / حلواني / المزنر)">حلويات</button>
+        <button type="button" class="filter-btn" data-category="cosmetics" data-store="كوزماتيك (محمود أبو لبدة / حمودة / مملكة الياسمين)">كوزماتيك</button>
+        <button type="button" class="filter-btn" data-category="boutiques" data-store="بوتيك ملابس">بوتيك ملابس</button>
       </div>
-
-      <div class="store-search-wrap">
-        <input
-          type="search"
-          id="storeSearchInput"
-          placeholder="ابحث عن مطعم، شاورما، سوبرماركت، حلويات أو كوزماتيك..."
-          aria-label="بحث سريع في المحلات المقترحة"
-        />
-      </div>
-
-      <div class="stores-accordions" id="storesGrid">
-        <!-- قائمة المطاعم والشاورما -->
-        <div class="store-accordion-item" data-category="restaurants">
-          <button type="button" class="store-accordion-trigger" aria-expanded="false">
-            <span>🍽️ مطاعم وشاورما <small class="store-count">(4)</small></span>
-            <span class="accordion-arrow">▾</span>
-          </button>
-          <div class="store-accordion-panel" hidden>
-            <ul class="store-list">
-              <li>
-                <button type="button" class="store-item-btn" data-category="restaurants" data-store="شاورما أمجد - خانيونس النص">
-                  <span>شاورما أمجد</span>
-                  <small>خانيونس النص</small>
-                </button>
-              </li>
-              <li>
-                <button type="button" class="store-item-btn" data-category="restaurants" data-store="مطعم العف - خانيونس النص">
-                  <span>مطعم العف</span>
-                  <small>خانيونس النص</small>
-                </button>
-              </li>
-              <li>
-                <button type="button" class="store-item-btn" data-category="restaurants" data-store="مطعم سنابل - خانيونس النص">
-                  <span>مطعم سنابل</span>
-                  <small>خانيونس النص</small>
-                </button>
-              </li>
-              <li>
-                <button type="button" class="store-item-btn" data-category="restaurants" data-store="مطعم ماي برجر - خانيونس النص">
-                  <span>مطعم ماي برجر</span>
-                  <small>خانيونس النص</small>
-                </button>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <!-- قائمة السوبرماركت -->
-        <div class="store-accordion-item" data-category="supermarkets">
-          <button type="button" class="store-accordion-trigger" aria-expanded="false">
-            <span>🛒 سوبرماركت <small class="store-count">(4)</small></span>
-            <span class="accordion-arrow">▾</span>
-          </button>
-          <div class="store-accordion-panel" hidden>
-            <ul class="store-list">
-              <li>
-                <button type="button" class="store-item-btn" data-category="supermarkets" data-store="سوبر ماركت عبود - دير البلح">
-                  <span>سوبر ماركت عبود</span>
-                  <small>دير البلح</small>
-                </button>
-              </li>
-              <li>
-                <button type="button" class="store-item-btn" data-category="supermarkets" data-store="سوبر ماركت الشام - دير البلح">
-                  <span>سوبر ماركت الشام</span>
-                  <small>دير البلح</small>
-                </button>
-              </li>
-              <li>
-                <button type="button" class="store-item-btn" data-category="supermarkets" data-store="سوبر ماركت ابو حسونة - خانيونس">
-                  <span>سوبر ماركت ابو حسونة</span>
-                  <small>خانيونس</small>
-                </button>
-              </li>
-              <li>
-                <button type="button" class="store-item-btn" data-category="supermarkets" data-store="سوبر ماركت القدرة - خانيونس">
-                  <span>سوبر ماركت القدرة</span>
-                  <small>خانيونس</small>
-                </button>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <!-- قائمة الحلويات -->
-        <div class="store-accordion-item" data-category="sweets">
-          <button type="button" class="store-accordion-trigger" aria-expanded="false">
-            <span>🍰 حلويات ومخابز <small class="store-count">(4)</small></span>
-            <span class="accordion-arrow">▾</span>
-          </button>
-          <div class="store-accordion-panel" hidden>
-            <ul class="store-list">
-              <li>
-                <button type="button" class="store-item-btn" data-category="sweets" data-store="نابلسية الشيخ">
-                  <span>نابلسية الشيخ</span>
-                  <small>حلويات</small>
-                </button>
-              </li>
-              <li>
-                <button type="button" class="store-item-btn" data-category="sweets" data-store="جوز ولوز">
-                  <span>جوز ولوز</span>
-                  <small>حلويات</small>
-                </button>
-              </li>
-              <li>
-                <button type="button" class="store-item-btn" data-category="sweets" data-store="حلواني">
-                  <span>حلواني</span>
-                  <small>حلويات</small>
-                </button>
-              </li>
-              <li>
-                <button type="button" class="store-item-btn" data-category="sweets" data-store="المزنر">
-                  <span>المزنر</span>
-                  <small>حلويات</small>
-                </button>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <!-- قائمة الكوزماتيك -->
-        <div class="store-accordion-item" data-category="cosmetics">
-          <button type="button" class="store-accordion-trigger" aria-expanded="false">
-            <span>💄 كوزماتيك وعناية <small class="store-count">(3)</small></span>
-            <span class="accordion-arrow">▾</span>
-          </button>
-          <div class="store-accordion-panel" hidden>
-            <ul class="store-list">
-              <li>
-                <button type="button" class="store-item-btn" data-category="cosmetics" data-store="كوزماتيك - محل 1">
-                  <span>  كوزماتيك محمود ابو لبدة</span>
-                  <small>خانيونس</small>
-                </button>
-              </li>
-              <li>
-                <button type="button" class="store-item-btn" data-category="cosmetics" data-store="كوزماتيك - محل 2">
-                  <span>  كوزماتيك حمودة</span>
-                  <small>خانيونس</small>
-                </button>
-              </li>
-              <li>
-                <button type="button" class="store-item-btn" data-category="cosmetics" data-store="كوزماتيك - محل 3">
-                  <span>  مملكة الياسمين</span>
-                  <small> بلد خانيونس</small>
-                </button>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <!-- قائمة بوتيك الملابس -->
-        <div class="store-accordion-item" data-category="boutiques">
-          <button type="button" class="store-accordion-trigger" aria-expanded="false">
-            <span>👗 بوتيك ملابس <small class="store-count">(2)</small></span>
-            <span class="accordion-arrow">▾</span>
-          </button>
-          <div class="store-accordion-panel" hidden>
-            <ul class="store-list">
-              <li>
-                <button type="button" class="store-item-btn" data-category="boutiques" data-store="بوتيك محمد شوقي - خانيونس">
-                  <span>بوتيك محمد شوقي</span>
-                  <small>خانيونس</small>
-                </button>
-              </li>
-              <li>
-                <button type="button" class="store-item-btn" data-category="boutiques" data-store="بوتيك سنتر كريم - خانيونس">
-                  <span>بوتيك سنتر كريم</span>
-                  <small>خانيونس</small>
-                </button>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      <p class="stores-note">* قائمة مقترحة للتسهيل — الأسعار والتوفر حسب المحل وقت الطلب.</p>
     </section>
 
     <!-- نموذج الطلب الرئيسي -->

@@ -60,7 +60,7 @@ function buildSmsLink() {
   const phone = document.getElementById('phone')?.value.trim() || '';
   const address = document.getElementById('address')?.value.trim() || '';
 
-  const text = `طلب ديلفري ع السريع:
+  const text = `طلب ديلفري ع السريع (وين ما تكون بنوصلك):
 المسار: ${route}
 المحل: ${storeName}
 الأغراض: ${items}
@@ -115,7 +115,10 @@ if (orderForm) {
           <div class="alert-success" style="margin-top:14px;padding:14px;border-radius:12px;background:#ecfdf5;border:1px solid #10b981;color:#065f46;">
             ✅ <strong>تم استلام طلبك بنجاح!</strong><br/>
             رقم طلبك هو: <strong style="font-size:1.2rem;">${orderId}</strong><br/>
-            <small>احتفظ بالرقم وابحث عنه في خانة التتبع لمعرفة السعر ورقم التحويل.</small>
+            <small>احتفظ بالرقم لمتابعة التسعيرة وتأكيد التحويل في صفحة الدفع.</small>
+            <div style="margin-top:12px;">
+              <a href="pay.html?order=${orderId}" class="btn-main">متابعة الطلب والدفع الآن ←</a>
+            </div>
           </div>
         `;
       }
@@ -143,7 +146,7 @@ if (orderForm) {
   });
 }
 
-// 4. صفحة الزبون: تتبع الطلب وتأكيد التحويل
+// 4. صفحة الزبون: تتبع الطلب وتأكيد التحويل (pay.html)
 const trackForm = document.getElementById('trackForm');
 const trackResult = document.getElementById('trackResult');
 
@@ -309,7 +312,9 @@ if (trackForm) {
 // 5. لوحة الإدارة (admin.html)
 function formatOrderForCourier(order) {
   const total = (Number(order.itemPrice) || 0) + (Number(order.deliveryFee) || 0);
-  return `طلب جديد #${order.id}
+  const payLink = `https://khaledshatat-art.github.io/delefary-fast/pay.html?order=${order.id}`;
+  return `وين ما تكون بنوصلك ⚡
+طلب #${order.id}
 المسار: ${order.route}
 الاستلام: ${order.storeName}
 الأغراض: ${order.items}
@@ -317,7 +322,8 @@ function formatOrderForCourier(order) {
 التسليم: ${order.address}
 المحوِّل منه: ${order.senderPhone || 'لم يُدخل بعد'}
 الإجمالي: ${total} شيكل
-الوقت: ${order.eta || 'غير محدد'}`;
+الوقت: ${order.eta || 'غير محدد'}
+رابط الدفع والتتبع: ${payLink}`;
 }
 
 function bindAdminToolbar(container) {
@@ -507,108 +513,26 @@ async function renderAdminOrders() {
   });
 }
 
-// 6. تهيئة قوائم المحلات القابلة للفتح والطي + البحث السريع + التعبئة التلقائية + المساعدة عبر واتساب
-function initFeaturedStores() {
-  const filterBtns = document.querySelectorAll('.filter-btn');
-  const accordionItems = document.querySelectorAll('.store-accordion-item');
-  const storeItemBtns = document.querySelectorAll('.store-item-btn');
-  const storeSearchInput = document.getElementById('storeSearchInput');
-  const storesGrid = document.getElementById('storesGrid');
+// 6. أزرار الفئات السريعة في index.html + المساعدة عبر واتساب
+function initCategoryButtonsAndHelp() {
+  const filterBtns = document.querySelectorAll('#storeFilterTabs .filter-btn');
   const storeNameInput = document.getElementById('storeName');
-  const routeSelect = document.getElementById('route');
   const itemsInput = document.getElementById('items');
+  const routeSelect = document.getElementById('route');
   const assistedWhatsappBtn = document.getElementById('assistedWhatsappBtn');
-
-  function setAccordionState(item, isOpen) {
-    const trigger = item.querySelector('.store-accordion-trigger');
-    const panel = item.querySelector('.store-accordion-panel');
-    item.classList.toggle('open', isOpen);
-    if (trigger) trigger.setAttribute('aria-expanded', String(isOpen));
-    if (panel) panel.hidden = !isOpen;
-  }
-
-  function applyStoreFilters() {
-    const activeCategory = document.querySelector('.filter-btn.active')?.dataset.category || 'all';
-    const query = (storeSearchInput?.value || '').trim().toLowerCase();
-    let visibleItemsCount = 0;
-
-    accordionItems.forEach((item) => {
-      const categoryMatch = activeCategory === 'all' || item.dataset.category === activeCategory;
-      const itemBtns = item.querySelectorAll('.store-item-btn');
-      let boxMatches = 0;
-
-      itemBtns.forEach((btn) => {
-        const text = (btn.dataset.store || btn.textContent || '').toLowerCase();
-        const matchesQuery = !query || text.includes(query);
-        const li = btn.closest('li');
-        if (li) li.style.display = matchesQuery ? 'block' : 'none';
-        if (matchesQuery) boxMatches += 1;
-      });
-
-      const showBox = categoryMatch && boxMatches > 0;
-      item.style.display = showBox ? 'block' : 'none';
-      if (showBox) {
-        visibleItemsCount += boxMatches;
-        if (query || activeCategory !== 'all') {
-          setAccordionState(item, true);
-        }
-      }
-    });
-
-    const oldEmpty = storesGrid?.querySelector('.store-empty-search');
-    if (oldEmpty) oldEmpty.remove();
-
-    if (storesGrid && visibleItemsCount === 0) {
-      const emptyEl = document.createElement('div');
-      emptyEl.className = 'store-empty-search';
-      emptyEl.textContent = 'ما لقينا محل مطابق، بتقدر تكتب اسمه يدوياً في خانة الطلب.';
-      storesGrid.appendChild(emptyEl);
-    }
-  }
-
-  accordionItems.forEach((item) => {
-    const trigger = item.querySelector('.store-accordion-trigger');
-    if (!trigger) return;
-    trigger.addEventListener('click', () => {
-      const nextState = !item.classList.contains('open');
-      setAccordionState(item, nextState);
-    });
-  });
 
   filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       filterBtns.forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
-      if (btn.dataset.category === 'all' && !storeSearchInput?.value.trim()) {
-        accordionItems.forEach((item) => setAccordionState(item, false));
-      }
-      applyStoreFilters();
-    });
-  });
 
-  storeSearchInput?.addEventListener('input', applyStoreFilters);
-
-  storeItemBtns.forEach((itemBtn) => {
-    itemBtn.addEventListener('click', () => {
-      const storeLabel = itemBtn.dataset.store || '';
-      const areaText = itemBtn.querySelector('small')?.textContent || '';
-
-      storeItemBtns.forEach((b) => b.classList.remove('selected'));
-      itemBtn.classList.add('selected');
-
-      if (storeNameInput) {
-        storeNameInput.value = storeLabel;
+      const presetStore = btn.dataset.store || '';
+      if (storeNameInput && presetStore) {
+        storeNameInput.value = presetStore;
         storeNameInput.classList.add('input-autofilled');
         setTimeout(() => storeNameInput.classList.remove('input-autofilled'), 1200);
-      }
-
-      if (routeSelect && areaText.includes('دير البلح')) {
-        routeSelect.value = 'من دير البلح إلى خانيونس';
-      }
-
-      if (itemsInput) {
-        itemsInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        itemsInput.focus();
+        storeNameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        storeNameInput.focus();
       }
     });
   });
@@ -627,7 +551,7 @@ function initFeaturedStores() {
         if (!proceed) return;
       }
 
-      const message = `مرحباً ديلفري ع السريع، محتاج مساعدة لتوفير طلبي:
+      const message = `مرحباً ديلفري ع السريع (وين ما تكون بنوصلك)، محتاج مساعدة لتوفير طلبي:
 - المسار: ${route}
 - المحل/المطعم: ${storeName}
 - الأغراض: ${items}
@@ -651,9 +575,17 @@ function registerServiceWorker() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  initFeaturedStores();
+  initCategoryButtonsAndHelp();
   renderAdminOrders();
   registerServiceWorker();
+
+  const params = new URLSearchParams(window.location.search);
+  const orderFromUrl = params.get('order');
+  const searchInput = document.getElementById('searchInput');
+  if (orderFromUrl && searchInput && trackResult) {
+    searchInput.value = orderFromUrl;
+    renderTrackResult(orderFromUrl);
+  }
 
   const hasAdminContainer =
     document.getElementById('adminOrdersList') ||
