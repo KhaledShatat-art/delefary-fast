@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ديلفري ع السريع — التوصيل الأسرع بين الدير وخانيونس</title>
+  <title>ديلفري ع السريع — وين ما تكون بنوصلك</title>
   <link rel="icon" type="image/webp" href="delevary.gpg.webp" />
   <!-- خط Cairo العصري -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,12 +18,13 @@
         <img src="delevary.gpg.webp" alt="ديلفري ع السريع" class="brand-img" />
         <div>
           <span class="brand-title">ديلفري ع السريع</span>
-          <span class="brand-tagline">توصيل فوري • دير البلح ↔ خانيونس</span>
+          <span class="brand-tagline">وين ما تكون بنوصلك • دير البلح وخانيونس</span>
         </div>
       </a>
       <nav class="nav-pills">
-        <a class="active" href="index.html">الرئيسية والطلبات</a>
-        <a href="https://wa.me/970594041828?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%AF%D9%8A%D9%84%D9%81%D8%B1%D9%8A%20%D8%B9%20%D8%A7%D9%84%D8%B3%D8%B1%D9%8A%D8%B9%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%B7%D9%84%D8%A8" target="_blank" rel="noopener">💬 تواصل واتساب</a>
+        <a class="active" href="index.html">طلب جديد</a>
+        <a href="track.html">تتبع ودفع</a>
+        <a href="https://wa.me/970594041828?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%AF%D9%8A%D9%84%D9%81%D8%B1%D9%8A%20%D8%B9%20%D8%A7%D9%84%D8%B3%D8%B1%D9%8A%D8%B9%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%B7%D9%84%D8%A8" target="_blank" rel="noopener">💬 واتساب</a>
       </nav>
     </div>
   </header>
@@ -32,9 +33,9 @@
     <!-- بانر رئيسي عصري -->
     <section class="hero-banner">
       <div class="hero-content">
-        <span class="hero-chip">⚡ خدمة توصيل موثوقة وسريعة</span>
-        <h1>اطلب أي غرض من الدير لخانيونس أو داخل خانيونس</h1>
-        <p>اكتب طلبك في ثوانٍ، نأكد لك التوفر والسعر والوقت، وتحوّل بكل سهولة عبر محفظتك.</p>
+        <span class="hero-chip">⚡ وين ما تكون بنوصلك</span>
+        <h1>توصيل سريع وموثوق بين دير البلح وخانيونس وداخل خانيونس</h1>
+        <p>اكتب طلبك في ثوانٍ، وبننسّق معك المسار والتوفر والأجرة قبل التحويل، وتابع طلبك في صفحة التتبع والدفع.</p>
       </div>
     </section>
 
@@ -49,8 +50,10 @@
 
       <div class="filter-tabs" id="storeFilterTabs">
         <button type="button" class="filter-btn active" data-category="all">الكل</button>
-        <button type="button" class="filter-btn" data-category="restaurants">مطاعم</button>
+        <button type="button" class="filter-btn" data-category="restaurants">مطاعم وشاورما</button>
         <button type="button" class="filter-btn" data-category="supermarkets">سوبرماركت</button>
+        <button type="button" class="filter-btn" data-category="sweets">حلويات</button>
+        <button type="button" class="filter-btn" data-category="cosmetics">كوزماتيك</button>
         <button type="button" class="filter-btn" data-category="boutiques">بوتيك ملابس</button>
       </div>
 
@@ -58,20 +61,26 @@
         <input
           type="search"
           id="storeSearchInput"
-          placeholder="ابحث عن مطعم أو سوبرماركت أو بوتيك (مثال: عبود، سنابل، شوقي)..."
+          placeholder="ابحث عن مطعم، شاورما، سوبرماركت، حلويات أو كوزماتيك..."
           aria-label="بحث سريع في المحلات المقترحة"
         />
       </div>
 
       <div class="stores-accordions" id="storesGrid">
-        <!-- قائمة المطاعم -->
+        <!-- قائمة المطاعم والشاورما -->
         <div class="store-accordion-item" data-category="restaurants">
           <button type="button" class="store-accordion-trigger" aria-expanded="false">
-            <span>🍽️ مطاعم <small class="store-count">(3)</small></span>
+            <span>🍽️ مطاعم وشاورما <small class="store-count">(4)</small></span>
             <span class="accordion-arrow">▾</span>
           </button>
           <div class="store-accordion-panel" hidden>
             <ul class="store-list">
+              <li>
+                <button type="button" class="store-item-btn" data-category="restaurants" data-store="شاورما أمجد - خانيونس النص">
+                  <span>شاورما أمجد</span>
+                  <small>خانيونس النص</small>
+                </button>
+              </li>
               <li>
                 <button type="button" class="store-item-btn" data-category="restaurants" data-store="مطعم العف - خانيونس النص">
                   <span>مطعم العف</span>
@@ -130,6 +139,72 @@
           </div>
         </div>
 
+        <!-- قائمة الحلويات -->
+        <div class="store-accordion-item" data-category="sweets">
+          <button type="button" class="store-accordion-trigger" aria-expanded="false">
+            <span>🍰 حلويات ومخابز <small class="store-count">(4)</small></span>
+            <span class="accordion-arrow">▾</span>
+          </button>
+          <div class="store-accordion-panel" hidden>
+            <ul class="store-list">
+              <li>
+                <button type="button" class="store-item-btn" data-category="sweets" data-store="نابلسية الشيخ">
+                  <span>نابلسية الشيخ</span>
+                  <small>حلويات</small>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="store-item-btn" data-category="sweets" data-store="جوز ولوز">
+                  <span>جوز ولوز</span>
+                  <small>حلويات</small>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="store-item-btn" data-category="sweets" data-store="حلواني">
+                  <span>حلواني</span>
+                  <small>حلويات</small>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="store-item-btn" data-category="sweets" data-store="المزنر">
+                  <span>المزنر</span>
+                  <small>حلويات</small>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- قائمة الكوزماتيك -->
+        <div class="store-accordion-item" data-category="cosmetics">
+          <button type="button" class="store-accordion-trigger" aria-expanded="false">
+            <span>💄 كوزماتيك وعناية <small class="store-count">(3)</small></span>
+            <span class="accordion-arrow">▾</span>
+          </button>
+          <div class="store-accordion-panel" hidden>
+            <ul class="store-list">
+              <li>
+                <button type="button" class="store-item-btn" data-category="cosmetics" data-store="كوزماتيك - محل 1">
+                  <span>محل كوزماتيك 1</span>
+                  <small>خانيونس</small>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="store-item-btn" data-category="cosmetics" data-store="كوزماتيك - محل 2">
+                  <span>محل كوزماتيك 2</span>
+                  <small>خانيونس</small>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="store-item-btn" data-category="cosmetics" data-store="كوزماتيك - محل 3">
+                  <span>محل كوزماتيك 3</span>
+                  <small>دير البلح</small>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
         <!-- قائمة بوتيك الملابس -->
         <div class="store-accordion-item" data-category="boutiques">
           <button type="button" class="store-accordion-trigger" aria-expanded="false">
@@ -158,102 +233,80 @@
       <p class="stores-note">* قائمة مقترحة للتسهيل — الأسعار والتوفر حسب المحل وقت الطلب.</p>
     </section>
 
-    <!-- تقسيم عمودين: طلب جديد + تتبع الطلب -->
-    <div class="dashboard-grid">
-      <!-- العمود الأيمن: نموذج الطلب -->
-      <section class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>📦 اطلب الآن</h2>
-            <p class="panel-sub">عبي بيانات الطلب ورح نرد عليك بالتسعيرة فوراً</p>
-          </div>
-          <span class="pill-badge">توصيل سريع</span>
+    <!-- نموذج الطلب الرئيسي -->
+    <section class="panel" style="max-width: 760px; margin: 0 auto;">
+      <div class="panel-head">
+        <div>
+          <h2>📦 اطلب الآن</h2>
+          <p class="panel-sub">عبي بيانات الطلب ورح نرد عليك بالتسعيرة ورابط التتبع والدفع فوراً</p>
+        </div>
+        <span class="pill-badge">توصيل سريع</span>
+      </div>
+
+      <form id="orderForm">
+        <div class="field">
+          <label for="route">مسار التوصيل</label>
+          <select id="route" required>
+            <option value="من دير البلح إلى خانيونس">🚀 من دير البلح إلى خانيونس</option>
+            <option value="داخل خانيونس">🛵 داخل خانيونس</option>
+            <option value="مسار خاص / حسب العنوان">📍 مسار خاص / حسب العنوان</option>
+          </select>
         </div>
 
-        <form id="orderForm">
-          <div class="field">
-            <label for="route">مسار التوصيل</label>
-            <select id="route" required>
-              <option value="من دير البلح إلى خانيونس">🚀 من دير البلح إلى خانيونس</option>
-              <option value="داخل خانيونس">🛵 داخل خانيونس</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="storeName">اسم المحل أو نقطة الاستلام</label>
-            <input type="text" id="storeName" placeholder="مثال: سوبر ماركت عبود - الدير" required />
-          </div>
-
-          <div class="field">
-            <label for="items">شو حابب نوصلك؟</label>
-            <textarea id="items" rows="3" placeholder="اكتب الأغراض والكميات بالتفصيل..." required></textarea>
-          </div>
-
-          <div class="two-cols">
-            <div class="field">
-              <label for="customerName">اسمك</label>
-              <input type="text" id="customerName" placeholder="الاسم الكامل" required />
-            </div>
-            <div class="field">
-              <label for="phone">رقم الجوال / واتساب</label>
-              <input type="tel" id="phone" placeholder="059xxxxxxx" required />
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="address">عنوان التسليم بالتفصيل</label>
-            <input type="text" id="address" placeholder="الحي، الشارع، أقرب معلم معروف..." required />
-          </div>
-
-          <button type="submit" class="btn-main">إرسال الطلب الآن ⚡</button>
-
-          <a id="smsFallbackBtn" href="#" class="btn-ghost">
-            📶 النت ضعيف؟ ابعت الطلب رسالة SMS مباشرة
-          </a>
-        </form>
-
-        <div id="orderCreatedMsg"></div>
-
-        <!-- مساعدة سريعة لمن لم يتمكن من تعبئة النموذج -->
-        <div class="assisted-order-box" id="assistedOrderBox">
-          <div class="assisted-order-text">
-            <strong>مش عارف تعبي البيانات أو بدك مساعدة؟</strong>
-            <p>تواصل معنا مباشرة على واتساب باللي كتبته لحد هلقيت، وبنوفّر لك طلبك وبنأكد لك السعر.</p>
-          </div>
-          <button type="button" class="btn-whatsapp" id="assistedWhatsappBtn">
-            💬 اطلب عبر واتساب (مساعدة فورية)
-          </button>
-        </div>
-      </section>
-
-      <!-- العمود الأيسر: تتبع الطلب والتحويل -->
-      <section class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>🔍 تتبع طلبك والتحويل</h2>
-            <p class="panel-sub">ادخل رقم الطلب أو جوالك لمعرفة السعر والتحويل</p>
-          </div>
-          <span class="pill-badge dark">Jawwal Pay</span>
+        <div class="field">
+          <label for="storeName">اسم المحل أو نقطة الاستلام</label>
+          <input type="text" id="storeName" placeholder="مثال: سوبر ماركت عبود - الدير أو شاورما أمجد" required />
         </div>
 
-        <form id="trackForm" class="search-bar">
-          <input type="text" id="searchInput" placeholder="رقم الطلب (مثلاً 4821) أو رقم جوالك..." required />
-          <button type="submit" class="btn-accent">بحث</button>
-        </form>
+        <div class="field">
+          <label for="items">شو حابب نوصلك؟</label>
+          <textarea id="items" rows="3" placeholder="اكتب الأغراض والكميات بالتفصيل..." required></textarea>
+        </div>
 
-        <div id="trackResult">
-          <div class="empty-state">
-            <span>🧾</span>
-            <p>بعد إرسال طلبك، ابحث عنه هنا لمشاهدة السعر النهائي ورقم التحويل.</p>
+        <div class="two-cols">
+          <div class="field">
+            <label for="customerName">اسمك</label>
+            <input type="text" id="customerName" placeholder="الاسم الكامل" required />
+          </div>
+          <div class="field">
+            <label for="phone">رقم الجوال / واتساب</label>
+            <input type="tel" id="phone" placeholder="059xxxxxxx" required />
           </div>
         </div>
-      </section>
-    </div>
+
+        <div class="field">
+          <label for="address">عنوان التسليم بالتفصيل</label>
+          <input type="text" id="address" placeholder="الحي، الشارع، أقرب معلم معروف..." required />
+          <small class="panel-sub">اكتب منطقتك أو أقرب معلم؛ وإذا المسار خاص بنأكد لك التوفر والأجرة قبل التحويل.</small>
+        </div>
+
+        <button type="submit" class="btn-main">إرسال الطلب الآن ⚡</button>
+
+        <a id="smsFallbackBtn" href="#" class="btn-ghost">
+          📶 النت ضعيف؟ ابعت الطلب رسالة SMS مباشرة
+        </a>
+      </form>
+
+      <div id="orderCreatedMsg"></div>
+
+      <!-- مساعدة سريعة لمن لم يتمكن من تعبئة النموذج -->
+      <div class="assisted-order-box" id="assistedOrderBox">
+        <div class="assisted-order-text">
+          <strong>مش عارف تعبي البيانات أو بدك مساعدة؟</strong>
+          <p>تواصل معنا مباشرة على واتساب باللي كتبته لحد هلقيت، وبنوفّر لك طلبك وبنأكد لك السعر.</p>
+        </div>
+        <button type="button" class="btn-whatsapp" id="assistedWhatsappBtn">
+          💬 اطلب عبر واتساب (مساعدة فورية)
+        </button>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>ديلفري ع السريع — خدمة توصيل سريعة بين دير البلح وخانيونس</p>
+      <img src="delevary.gpg.webp" alt="شعار ديلفري ع السريع" class="footer-img" />
+      <p>ديلفري ع السريع — وين ما تكون بنوصلك (دير البلح وخانيونس)</p>
+      <p><a href="track.html">تتبع طلبك وتأكيد الدفع (Jawwal Pay)</a></p>
     </div>
   </footer>
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'delefary-fast-v1';
+const CACHE_NAME = 'delefary-fast-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -30,11 +30,37 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // لا نخزّن طلبات Firebase أو غير GET
-  if (request.method !== 'GET' || url.hostname.includes('firebaseio.com')) {
+  // لا نخزّن طلبات Firebase أو غير GET أو الطلبات الخارجية (مثل خطوط Google)
+  if (
+    request.method !== 'GET' ||
+    url.origin !== self.location.origin ||
+    url.hostname.includes('firebaseio.com')
+  ) {
     return;
   }
 
+  const isHtmlRequest =
+    request.mode === 'navigate' ||
+    request.destination === 'document' ||
+    url.pathname.endsWith('.html');
+
+  // صفحات HTML: الشبكة أولاً لتجنب بقاء نسخة قديمة، مع رجوع للكاش عند انقطاع النت
+  if (isHtmlRequest) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // الملفات الثابتة (CSS/JS/صور): Stale-While-Revalidate
   event.respondWith(
     caches.match(request).then((cached) => {
       const networkFetch = fetch(request)

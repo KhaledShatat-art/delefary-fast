@@ -29,6 +29,24 @@ async function saveOrderToFirebase(orderId, orderData, method = 'PUT') {
   return await res.json();
 }
 
+// حذف طلب واحد من Firebase
+async function deleteOrderFromFirebase(orderId) {
+  const res = await fetch(`${FIREBASE_URL}/orders/${orderId}.json`, {
+    method: 'DELETE'
+  });
+  if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
+  return await res.json();
+}
+
+// حذف جميع الطلبات من Firebase
+async function clearAllOrdersFromFirebase() {
+  const res = await fetch(`${FIREBASE_URL}/orders.json`, {
+    method: 'DELETE'
+  });
+  if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
+  return await res.json();
+}
+
 // 3. صفحة الزبون: إرسال طلب جديد
 const orderForm = document.getElementById('orderForm');
 const orderCreatedMsg = document.getElementById('orderCreatedMsg');
@@ -302,6 +320,37 @@ function formatOrderForCourier(order) {
 الوقت: ${order.eta || 'غير محدد'}`;
 }
 
+function bindAdminToolbar(container) {
+  const refreshBtn = container.querySelector('#refreshOrdersBtn');
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', () => renderAdminOrders());
+  }
+
+  const clearAllBtn = container.querySelector('#clearAllOrdersBtn');
+  if (clearAllBtn) {
+    clearAllBtn.addEventListener('click', async () => {
+      const firstConfirm = confirm('تحذير: رح يتم حذف جميع الطلبات من قاعدة البيانات. بدك تكمل؟');
+      if (!firstConfirm) return;
+
+      const secondConfirm = confirm('تأكيد أخير: ما في رجعة بعد الحذف. احذف الكل؟');
+      if (!secondConfirm) return;
+
+      clearAllBtn.disabled = true;
+      clearAllBtn.textContent = 'جاري الحذف...';
+
+      try {
+        await clearAllOrdersFromFirebase();
+        await renderAdminOrders();
+      } catch (err) {
+        console.error('فشل حذف كل الطلبات:', err);
+        clearAllBtn.disabled = false;
+        clearAllBtn.textContent = 'حذف الكل 🧹';
+        alert('تعذر حذف الطلبات، تحقق من الاتصال.');
+      }
+    });
+  }
+}
+
 async function renderAdminOrders() {
   const container =
     document.getElementById('adminOrdersList') ||
@@ -313,12 +362,27 @@ async function renderAdminOrders() {
   container.innerHTML = `<p style="text-align:center;padding:20px;">جاري تحميل الطلبات...</p>`;
   const orders = await getOrders();
 
+  const toolbarHtml = `
+    <div class="admin-toolbar" id="adminToolbar">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <strong>إجمالي الطلبات: ${orders.length}</strong>
+        <button type="button" class="btn-accent" id="refreshOrdersBtn">تحديث الآن 🔄</button>
+      </div>
+      ${
+        orders.length > 0
+          ? `<button type="button" class="btn-danger" id="clearAllOrdersBtn">حذف الكل 🧹</button>`
+          : ''
+      }
+    </div>
+  `;
+
   if (orders.length === 0) {
-    container.innerHTML = `<div class="empty-state"><p>لا توجد طلبات حالياً.</p></div>`;
+    container.innerHTML = `${toolbarHtml}<div class="empty-state"><p>لا توجد طلبات حالياً.</p></div>`;
+    bindAdminToolbar(container);
     return;
   }
 
-  container.innerHTML = orders
+  const cardsHtml = orders
     .map(
       (order) => `
       <div class="panel" data-id="${order.id}" style="margin-bottom:16px;">
@@ -368,11 +432,15 @@ async function renderAdminOrders() {
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
           <button type="button" class="btn-main save-order-btn">حفظ التعديلات</button>
           <button type="button" class="btn-accent copy-courier-btn">نسخ للمندوب 📋</button>
+          <button type="button" class="btn-danger delete-order-btn">حذف الطلب 🗑️</button>
         </div>
       </div>
     `
     )
     .join('');
+
+  container.innerHTML = toolbarHtml + cardsHtml;
+  bindAdminToolbar(container);
 
   document.querySelectorAll('.save-order-btn').forEach((btn) => {
     btn.addEventListener('click', async () => {
@@ -412,6 +480,28 @@ async function renderAdminOrders() {
         navigator.clipboard.writeText(formatOrderForCourier(order));
         btn.textContent = 'تم النسخ ✅';
         setTimeout(() => (btn.textContent = 'نسخ للمندوب 📋'), 1500);
+      }
+    });
+  });
+
+  document.querySelectorAll('.delete-order-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const card = btn.closest('.panel');
+      const id = card.dataset.id;
+      const ok = confirm(`متأكد بدك تحذف الطلب رقم #${id} نهائياً؟`);
+      if (!ok) return;
+
+      btn.disabled = true;
+      btn.textContent = 'جاري الحذف...';
+
+      try {
+        await deleteOrderFromFirebase(id);
+        await renderAdminOrders();
+      } catch (err) {
+        console.error('فشل حذف الطلب:', err);
+        btn.disabled = false;
+        btn.textContent = 'حذف الطلب 🗑️';
+        alert('تعذر حذف الطلب، تحقق من الاتصال.');
       }
     });
   });
