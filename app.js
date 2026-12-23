@@ -2,6 +2,36 @@ const FIREBASE_URL = 'https://delefary-fast-default-rtdb.firebaseio.com';
 const ADMIN_PHONE = '0594041828';
 const ADMIN_WHATSAPP = '970594041828';
 
+const FEATURED_STORES_BY_CATEGORY = {
+  restaurants: [
+    { label: 'شاورما أمجد', area: 'خانيونس النص', value: 'شاورما أمجد - خانيونس النص' },
+    { label: 'مطعم العف', area: 'خانيونس النص', value: 'مطعم العف - خانيونس النص' },
+    { label: 'مطعم سنابل', area: 'خانيونس النص', value: 'مطعم سنابل - خانيونس النص' },
+    { label: 'مطعم ماي برجر', area: 'خانيونس النص', value: 'مطعم ماي برجر - خانيونس النص' }
+  ],
+  supermarkets: [
+    { label: 'سوبر ماركت عبود', area: 'دير البلح', value: 'سوبر ماركت عبود - دير البلح' },
+    { label: 'سوبر ماركت الشام', area: 'دير البلح', value: 'سوبر ماركت الشام - دير البلح' },
+    { label: 'سوبر ماركت ابو حسونة', area: 'خانيونس', value: 'سوبر ماركت ابو حسونة - خانيونس' },
+    { label: 'سوبر ماركت القدرة', area: 'خانيونس', value: 'سوبر ماركت القدرة - خانيونس' }
+  ],
+  sweets: [
+    { label: 'نابلسية الشيخ', area: 'حلويات', value: 'نابلسية الشيخ' },
+    { label: 'جوز ولوز', area: 'حلويات', value: 'جوز ولوز' },
+    { label: 'حلواني', area: 'حلويات', value: 'حلواني' },
+    { label: 'المزنر', area: 'حلويات', value: 'المزنر' }
+  ],
+  cosmetics: [
+    { label: 'كوزماتيك محمود أبو لبدة', area: 'خانيونس', value: 'كوزماتيك محمود أبو لبدة - خانيونس' },
+    { label: 'كوزماتيك حمودة', area: 'خانيونس', value: 'كوزماتيك حمودة - خانيونس' },
+    { label: 'مملكة الياسمين', area: 'بلد خانيونس', value: 'مملكة الياسمين - بلد خانيونس' }
+  ],
+  boutiques: [
+    { label: 'بوتيك محمد شوقي', area: 'خانيونس', value: 'بوتيك محمد شوقي - خانيونس' },
+    { label: 'بوتيك سنتر كريم', area: 'خانيونس', value: 'بوتيك سنتر كريم - خانيونس' }
+  ]
+};
+
 // 1. جلب جميع الطلبات من Firebase
 async function getOrders() {
   try {
@@ -513,28 +543,88 @@ async function renderAdminOrders() {
   });
 }
 
-// 6. أزرار الفئات السريعة في index.html + المساعدة عبر واتساب
+// 6. أزرار الفئات + إظهار صندوق المحلات عند الضغط فقط + المساعدة عبر واتساب
 function initCategoryButtonsAndHelp() {
   const filterBtns = document.querySelectorAll('#storeFilterTabs .filter-btn');
+  const drawer = document.getElementById('categoryStoresDrawer');
+  const drawerTitle = document.getElementById('categoryDrawerTitle');
+  const drawerList = document.getElementById('categoryStoresList');
+  const closeDrawerBtn = document.getElementById('closeCategoryDrawerBtn');
   const storeNameInput = document.getElementById('storeName');
   const itemsInput = document.getElementById('items');
   const routeSelect = document.getElementById('route');
   const assistedWhatsappBtn = document.getElementById('assistedWhatsappBtn');
+
+  function hideDrawer() {
+    if (drawer) drawer.hidden = true;
+    if (drawerList) drawerList.innerHTML = '';
+  }
 
   filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       filterBtns.forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
 
-      const presetStore = btn.dataset.store || '';
-      if (storeNameInput && presetStore) {
-        storeNameInput.value = presetStore;
-        storeNameInput.classList.add('input-autofilled');
-        setTimeout(() => storeNameInput.classList.remove('input-autofilled'), 1200);
-        storeNameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        storeNameInput.focus();
+      const category = btn.dataset.category;
+      const stores = category ? FEATURED_STORES_BY_CATEGORY[category] : null;
+
+      if (!category || category === 'all' || !stores) {
+        hideDrawer();
+        return;
       }
+
+      if (drawerTitle) {
+        drawerTitle.textContent = `محلات ${btn.textContent.trim()}`;
+      }
+
+      if (drawerList) {
+        drawerList.innerHTML = stores
+          .map(
+            (s) => `
+            <li>
+              <button type="button" class="store-item-btn" data-store="${s.value}" data-area="${s.area}">
+                <span>${s.label}</span>
+                <small>${s.area}</small>
+              </button>
+            </li>
+          `
+          )
+          .join('');
+
+        drawerList.querySelectorAll('.store-item-btn').forEach((itemBtn) => {
+          itemBtn.addEventListener('click', () => {
+            const storeValue = itemBtn.dataset.store || '';
+            const area = itemBtn.dataset.area || '';
+
+            if (storeNameInput) {
+              storeNameInput.value = storeValue;
+              storeNameInput.classList.add('input-autofilled');
+              setTimeout(() => storeNameInput.classList.remove('input-autofilled'), 1200);
+            }
+
+            if (routeSelect && area.includes('دير البلح')) {
+              routeSelect.value = 'من دير البلح إلى خانيونس';
+            }
+
+            if (itemsInput) {
+              itemsInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              itemsInput.focus();
+            }
+          });
+        });
+      }
+
+      if (drawer) drawer.hidden = false;
     });
+  });
+
+  closeDrawerBtn?.addEventListener('click', () => {
+    hideDrawer();
+    const allBtn = document.querySelector('#storeFilterTabs .filter-btn[data-category="all"]');
+    if (allBtn) {
+      filterBtns.forEach((b) => b.classList.remove('active'));
+      allBtn.classList.add('active');
+    }
   });
 
   if (assistedWhatsappBtn) {

@@ -39,12 +39,12 @@
       </div>
     </section>
 
-    <!-- أزرار الفئات فقط (بدون قوائم محلات أو بحث) -->
+    <!-- أزرار الفئات + صندوق المحلات يظهر فقط عند الضغط على فئة -->
     <section class="panel featured-stores">
       <div class="panel-head">
         <div>
           <h2>⚡ اختر الفئة بسرعة</h2>
-          <p class="panel-sub">اضغط على الفئة لتعبئة خانة المحل تلقائياً، أو اكتب اسم المحل مباشرة في النموذج</p>
+          <p class="panel-sub">اضغط على الفئة لعرض محلاتها واختيارها بنقرة، أو اكتب اسم المحل مباشرة في النموذج</p>
         </div>
       </div>
 
@@ -55,6 +55,14 @@
         <button type="button" class="filter-btn" data-category="sweets" data-store="حلويات (نابلسية الشيخ / جوز ولوز / حلواني / المزنر)">حلويات</button>
         <button type="button" class="filter-btn" data-category="cosmetics" data-store="كوزماتيك (محمود أبو لبدة / حمودة / مملكة الياسمين)">كوزماتيك</button>
         <button type="button" class="filter-btn" data-category="boutiques" data-store="بوتيك ملابس">بوتيك ملابس</button>
+      </div>
+
+      <div class="category-stores-drawer" id="categoryStoresDrawer" hidden>
+        <div class="category-drawer-head">
+          <strong id="categoryDrawerTitle">اختر محلاً</strong>
+          <button type="button" class="btn-mini-copy" id="closeCategoryDrawerBtn">إخفاء</button>
+        </div>
+        <ul class="store-list" id="categoryStoresList"></ul>
       </div>
     </section>
 
