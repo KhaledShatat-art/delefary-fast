@@ -88,7 +88,7 @@ body {
 .main-wrapper {
   max-width: 1120px;
   margin: 24px auto;
-  padding: 0 18px 80px 18px;
+  padding: 0 18px 90px 18px;
 }
 
 .hero-banner {
@@ -182,88 +182,6 @@ body {
   color: #0b132b;
 }
 
-/* قوائم محلات قابلة للفتح والطي */
-.stores-accordions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.store-accordion-item {
-  background-color: #f8fafc;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 14px;
-  overflow: hidden;
-}
-
-.store-accordion-trigger {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 16px;
-  background-color: #f8fafc;
-  border: none;
-  font-family: inherit;
-  font-size: 0.98rem;
-  font-weight: 800;
-  color: #0b132b;
-  cursor: pointer;
-  text-align: right;
-  transition: background-color 0.2s ease;
-}
-
-.store-accordion-trigger:hover {
-  background-color: #fff7ed;
-}
-
-.store-count {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: #c2410c;
-  margin-right: 4px;
-}
-
-.accordion-arrow {
-  font-size: 1rem;
-  color: #64748b;
-  transition: transform 0.2s ease;
-}
-
-.store-accordion-item.open .accordion-arrow {
-  transform: rotate(180deg);
-  color: #ea580c;
-}
-
-.store-accordion-panel {
-  padding: 12px 14px 14px 14px;
-  border-top: 1px solid #e2e8f0;
-  background-color: #ffffff;
-}
-
-/* قوائم المحلات المقترحة */
-.stores-lists-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 14px;
-}
-
-.store-list-box {
-  background-color: #f8fafc;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 14px;
-}
-
-.store-list-box h3 {
-  font-size: 1rem;
-  font-weight: 800;
-  color: #0b132b;
-  padding-bottom: 8px;
-  margin-bottom: 10px;
-  border-bottom: 2px solid #e2e8f0;
-}
-
 .store-list {
   list-style: none;
   display: grid;
@@ -301,19 +219,6 @@ body {
   font-weight: 600;
   color: #c2410c;
   white-space: nowrap;
-}
-
-.stores-note {
-  margin-top: 12px;
-  font-size: 0.82rem;
-  color: #64748b;
-}
-
-.dashboard-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-  gap: 22px;
-  align-items: start;
 }
 
 .panel {
@@ -354,12 +259,6 @@ body {
   font-size: 0.8rem;
   font-weight: 700;
   white-space: nowrap;
-}
-
-.pill-badge.dark {
-  background-color: #0b132b;
-  color: #fbbf24;
-  border-color: #0b132b;
 }
 
 .field,
@@ -409,15 +308,6 @@ textarea:focus {
   gap: 12px;
 }
 
-.search-bar {
-  display: flex;
-  gap: 8px;
-}
-
-.search-bar input {
-  flex: 1;
-}
-
 .btn-main,
 .btn-primary,
 .btn-ghost,
@@ -425,7 +315,6 @@ textarea:focus {
 .btn-accent,
 .btn-dark,
 .btn-whatsapp,
-.btn-copy,
 .btn-danger {
   font-family: inherit;
   font-weight: 700;
@@ -444,6 +333,7 @@ textarea:focus {
   padding: 12px 16px;
   background-color: #ea580c;
   color: #ffffff;
+  transition: background-color 0.2s ease;
 }
 
 .btn-main:hover,
@@ -453,9 +343,16 @@ textarea:focus {
 
 .btn-accent,
 .btn-dark {
+  width: 100%;
   padding: 11px 18px;
   background-color: #0b132b;
   color: #ffffff;
+  transition: background-color 0.2s ease;
+}
+
+.btn-accent:hover,
+.btn-dark:hover {
+  background-color: #1c2541;
 }
 
 .btn-ghost,
@@ -482,16 +379,6 @@ textarea:focus {
   background-color: #15803d;
 }
 
-.btn-copy {
-  background-color: #fff7ed;
-  color: #9a3412;
-  border: 1px solid #f97316;
-  padding: 6px 12px;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  margin-top: 8px;
-}
-
 .btn-danger {
   border: 1px solid #fecaca;
   background-color: #fef2f2;
@@ -505,6 +392,44 @@ textarea:focus {
   background-color: #dc2626;
   color: #ffffff;
   border-color: #dc2626;
+}
+
+/* بطاقة التأكيد بعد إرسال الطلب */
+.order-confirm-banner {
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+  border: 2px solid #16a34a;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+}
+
+.order-confirm-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.order-confirm-banner h3 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0b132b;
+  margin-bottom: 6px;
+}
+
+.order-confirm-banner p {
+  font-size: 0.9rem;
+  color: #334155;
+  margin-bottom: 12px;
+}
+
+.order-confirm-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 /* خانة المساعدة والطلب عبر واتساب */
@@ -529,50 +454,6 @@ textarea:focus {
   margin-bottom: 10px;
 }
 
-.empty-state {
-  text-align: center;
-  padding: 32px 16px;
-  color: #64748b;
-  background-color: #f8fafc;
-  border-radius: 14px;
-  margin-top: 14px;
-  border: 1px dashed #cbd5e1;
-}
-
-.empty-state span {
-  font-size: 2rem;
-  display: block;
-  margin-bottom: 6px;
-}
-
-.card {
-  background-color: #ffffff;
-  border-radius: 16px;
-  padding: 18px;
-  border: 1px solid #e2e8f0;
-  margin-top: 14px;
-}
-
-.card-header-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  padding-bottom: 10px;
-  margin-bottom: 12px;
-  border-bottom: 1px solid #f1f5f9;
-}
-
-.badge {
-  background-color: #fff7ed;
-  color: #c2410c;
-  border: 1px solid #fdba74;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
 .alert-box {
   padding: 14px;
   border-radius: 12px;
@@ -580,39 +461,6 @@ textarea:focus {
   background-color: #fffbeb;
   border: 1px solid #f59e0b;
   color: #78350f;
-}
-
-.success-box {
-  padding: 16px;
-  border-radius: 14px;
-  margin-top: 14px;
-  background-color: #f0fdf4;
-  border: 1px solid #22c55e;
-  color: #14532d;
-}
-
-.success-logo {
-  height: 60px;
-  width: auto;
-  border-radius: 10px;
-  display: block;
-  margin: 0 auto 10px auto;
-}
-
-.total-banner {
-  background-color: #0b132b;
-  color: #ffffff;
-  padding: 14px 16px;
-  border-radius: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 14px 0;
-}
-
-.total-banner strong {
-  color: #fbbf24;
-  font-size: 1.15rem;
 }
 
 /* زر واتساب عائم */
@@ -643,7 +491,7 @@ textarea:focus {
 
 .site-footer {
   text-align: center;
-  padding: 22px 16px;
+  padding: 24px 16px 32px 16px;
   color: #64748b;
   font-size: 0.88rem;
   border-top: 1px solid #e2e8f0;
@@ -656,56 +504,6 @@ textarea:focus {
   border-radius: 8px;
   display: block;
   margin: 0 auto 8px auto;
-}
-
-/* بحث سريع داخل المحلات */
-.store-search-wrap {
-  margin-bottom: 12px;
-}
-
-.store-search-wrap input {
-  background-color: #ffffff;
-}
-
-.store-empty-search {
-  text-align: center;
-  padding: 14px;
-  border-radius: 12px;
-  background-color: #f8fafc;
-  border: 1px dashed #cbd5e1;
-  color: #64748b;
-  font-size: 0.9rem;
-}
-
-/* شريط مراحل الطلب في التتبع */
-.order-steps {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  margin: 10px 0 12px;
-}
-
-.order-step {
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-align: center;
-  padding: 6px 4px;
-  border-radius: 8px;
-  background-color: #f1f5f9;
-  color: #64748b;
-  border: 1px solid #e2e8f0;
-}
-
-.order-step.done {
-  background-color: #ecfdf5;
-  color: #065f46;
-  border-color: #10b981;
-}
-
-.order-step.current {
-  background-color: #fff7ed;
-  color: #c2410c;
-  border-color: #f97316;
 }
 
 .btn-mini-copy {
@@ -725,25 +523,15 @@ textarea:focus {
   color: #c2410c;
 }
 
-/* شريط أدوات الإدارة */
-.admin-toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
 @media (max-width: 600px) {
+  .main-wrapper {
+    padding: 0 14px 115px 14px;
+  }
+
   .whatsapp-float {
     bottom: 14px;
     left: 14px;
     padding: 10px 14px;
     font-size: 0.84rem;
-  }
-
-  .order-steps {
-    grid-template-columns: repeat(2, 1fr);
   }
 }
